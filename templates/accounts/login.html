@@ -1,0 +1,42 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Your Vincentia Account</h1>
+            <p>Sign in to access your profile, orders, and exclusive content</p>
+        </div>
+        
+        <div class="auth-form-container">
+            {% if form.errors %}
+            <div class="error-banner">
+                <i class="fas fa-exclamation-triangle"></i>
+                Please check your credentials and try again
+            </div>
+            {% endif %}
+            
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div class="input-group">
+                    <label for="{{ form.username.id_for_label }}">Email or Username</label>
+                    {{ form.username }}
+                </div>
+                
+                <div class="input-group">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                </div>
+                
+                <button type="submit" class="submit-btn">Sign In</button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>New to Vincentia?</span>
+            </div>
+            
+            <a href="{% url 'register' %}" class="secondary-btn">Create Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

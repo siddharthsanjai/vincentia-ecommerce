@@ -1,0 +1,131 @@
+{% extends 'shop/base.html' %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+
+<main class="rv-wrap">
+  <!-- Stepper: step 3 active -->
+  <nav class="rv-steps" aria-label="Checkout steps">
+    <span class="rv-step">1</span> <span class="rv-label">Address</span>
+    <span class="rv-sep" aria-hidden="true">›</span>
+    <span class="rv-step">2</span> <span class="rv-label">Review</span>
+    <span class="rv-sep" aria-hidden="true">›</span>
+    <span class="rv-step rv-active" aria-current="step">3</span> <span class="rv-label">Payment</span>
+  </nav>
+
+  <!-- Item + payment form -->
+  <section class="rv-card">
+    <h2 class="rv-h2">Payment</h2>
+    <p class="rv-intro">Demo checkout using a mock processor (no real charge).</p>
+
+    <!-- Example item row -->
+    <article class="rv-row">
+      <figure class="thumb">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <div class="noimg">No image</div>
+        {% endif %}
+      </figure>
+      <div class="info">
+        <h3 class="name">{{ product.name }}</h3>
+        <p class="meta">Qty: 1</p>
+      </div>
+      <div class="price">Rs {{ amount }}</div>
+    </article>
+
+    <!-- Mock payment form -->
+    <form method="post" action="{% url 'process_payment' %}">
+      {% csrf_token %}
+      <input type="hidden" name="payment_id" value="{{ payment_id }}">
+      <input type="hidden" name="order_id" value="{{ order_id }}">
+      <input type="hidden" name="amount" value="{{ amount }}">
+
+      <div class="row-1">
+        <label>Card number</label>
+        <input type="text" inputmode="numeric" placeholder="4242 4242 4242 4242">
+      </div>
+      <div class="row-3">
+        <div>
+          <label>Expiry (MM/YY)</label>
+          <input type="text" inputmode="numeric" placeholder="12/29">
+        </div>
+        <div>
+          <label>CVV</label>
+          <input type="text" inputmode="numeric" placeholder="123">
+        </div>
+        <div>
+          <label>Name on card</label>
+          <input type="text" autocomplete="name" placeholder="Name">
+        </div>
+      </div>
+
+      <div class="rv-actions">
+        <a class="btn outline" href="{% url 'checkout_review' %}">Back to Review</a>
+        <button class="btn primary" type="submit">Pay Rs {{ amount }}</button>
+      </div>
+      <p class="rv-trust">Secure checkout · Encrypted connection</p>
+    </form>
+
+    <div class="rv-meta">
+      <div><strong>Payment ID:</strong> {{ payment_id }}</div>
+      <div><strong>Order ID:</strong> {{ order_id }}</div>
+      <div><strong>Amount:</strong> Rs {{ amount }}</div>
+      <div><strong>Status:</strong> Pending</div>
+    </div>
+  </section>
+</main>
+
+<style>
+/* Centered container with equal left/right padding */
+.rv-wrap{
+  max-width:1120px;
+  margin:4.5rem auto 3rem;
+  padding-inline: clamp(16px, 4vw, 48px);
+  background:#fff; color:#111;
+  font:400 15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+}
+
+/* Stepper styles */
+.rv-steps{display:flex;align-items:center;gap:.6rem;margin-bottom:12px;color:#444;font-weight:600}
+.rv-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  border:1px solid #ddd;font-size:12px;background:#fff;color:#222}
+.rv-active{background:#111;color:#fff;border-color:#111}
+.rv-sep{color:#aaa;margin:0 .35rem}
+.rv-label{margin-right:.45rem}
+.rv-intro{color:#666;margin:0 0 12px}
+
+/* Card and rows */
+.rv-card{border:1px solid #e5e5e5;border-radius:8px;padding:16px;background:#fff}
+.rv-h2{font:700 18px/1.2 inherit;margin:0 0 8px}
+.rv-row{display:grid;grid-template-columns:88px 1fr auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #efefef}
+.rv-row:first-child{border-top:none}
+.thumb{width:88px;height:88px;border-radius:8px;background:#f6f6f6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.noimg{font-size:12px;color:#777}
+.name{font:600 16px/1.3 inherit;margin:0}
+.meta{color:#666;margin:4px 0 0}
+.price{font-weight:800;white-space:nowrap}
+
+/* Form */
+.row-1,.row-3{margin:10px 0}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:680px){.row-3{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:13px;color:#333;margin-bottom:6px}
+input{width:100%;border:1px solid #ddd;border-radius:6px;padding:10px 12px;background:#fff;color:#111}
+input:focus{outline:none;border-color:#111;box-shadow:0 0 0 2px #1111}
+
+/* Actions */
+.rv-actions{display:flex;gap:10px;margin-top:10px}
+.btn{display:inline-block;text-align:center;border-radius:24px;padding:12px 16px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.primary{background:#111;color:#fff;border:1px solid #111}
+.btn.primary:hover{background:#000}
+.btn.outline{border:1px solid #111;color:#111;background:#fff}
+.btn.outline:hover{background:#111;color:#fff}
+.rv-trust{color:#777;font-size:12px;margin-top:8px}
+
+/* Misc meta grid */
+.rv-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+@media (max-width:680px){.rv-meta{grid-template-columns:1fr}}
+</style>
+
+{% endblock %}

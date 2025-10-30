@@ -1,0 +1,228 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="prada-profile-page">
+    <div class="profile-container">
+        <!-- Luxury Header Section -->
+        <div class="luxury-header-section">
+            <div class="profile-navigation">
+                <nav class="minimal-nav">
+                    <a href="#account" class="nav-link active" data-tab="account">Account</a>
+                    <a href="#orders" class="nav-link" data-tab="orders">Orders</a>
+                    <a href="#preferences" class="nav-link" data-tab="preferences">Preferences</a>
+                    <a href="#exclusive" class="nav-link" data-tab="exclusive">Exclusive</a>
+                    
+                </nav>
+            </div>
+            
+            <div class="profile-hero">
+                <div class="member-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Vincentia Elite Member</span>
+                </div>
+                <h1 class="profile-name">{{ user.first_name|title }} {{ user.last_name|title }}</h1>
+                <p class="member-details">Member since {{ user.date_joined|date:"F Y" }} • {{ user.email }}</p>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="profile-grid">
+            <!-- Left Column - Tab Content -->
+            <div class="left-panel">
+                <!-- Account Tab -->
+                <section class="info-section tab-content active" id="account">
+                    <div class="section-title">
+                        <h2>Personal Information</h2>
+                        <span class="edit-indicator">Edit</span>
+                    </div>
+                    
+                    {% if messages %}
+                    <div class="luxury-notification">
+                        {% for message in messages %}
+                        <div class="notification-content">
+                            <div class="notification-icon">✓</div>
+                            <span>{{ message }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="luxury-form">
+                        {% csrf_token %}
+                        <div class="form-layout">
+                            <div class="input-field">
+                                <label>Full Name</label>
+                                <input type = "text" name ="full_name" value ="{{ user.first_name }} {{ user.last_name }}" disabled>
+                            
+                                
+                            </div>
+                            
+                            <div class="input-field">
+                                <label>Username</label>
+                                <div class="display-value">{{ user.username }}</div>
+                            </div>
+                            
+                            <div class="input-field">
+                                <label>Email Address</label>
+                                <div class="display-value">{{ user.email }}</div>
+                            </div>
+                            
+                            <div class="input-field">
+                                <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                                {{ form.phone_number }}
+                            </div>
+                            
+                            <div class="input-field">
+                                <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                            </div>
+                            
+                            <div class="input-field full-width">
+                                <label for="{{ form.address.id_for_label }}">Preferred Address</label>
+                                {{ form.address }}
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="luxury-button">Update Information</button>
+                    </form>
+                </section>
+
+                <!-- Orders Tab -->
+                <section class="info-section tab-content" id="orders">
+                    <div class="section-title">
+                        <h2>Order History</h2>
+                        <a href="{% url 'orders_list' %}" class="edit-indicator">View All</a>
+                    </div>
+                    
+                    <div class="orders-summary">
+                        {% with recent_orders=user.orders.all|slice:":5" %}
+                            {% if recent_orders %}
+                                {% for order in recent_orders %}
+                                <div class="order-card">
+                                    <div class="order-header">
+                                        <div class="order-info">
+                                            <h3>Order #{{ order.id }}</h3>
+                                            <p class="order-date">{{ order.created_at|date:"F d, Y" }}</p>
+                                        </div>
+                                        <div class="order-status">
+                                            <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+                                            <div class="order-total">Rs {{ order.total_amount }}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="order-items">
+                                        {% for item in order.items.all|slice:":3" %}
+                                        <div class="order-item">
+                                            <div class="item-info">
+                                                <span class="item-name">{{ item.product.name }}</span>
+                                                <span class="item-quantity">Qty: {{ item.quantity }}</span>
+                                            </div>
+                                            <span class="item-price">Rs {{ item.price }}</span>
+                                        </div>
+                                        {% endfor %}
+                                        {% if order.items.count > 3 %}
+                                        <div class="more-items">
+                                            +{{ order.items.count|add:"-3" }} more item{{ order.items.count|add:"-3"|pluralize }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="order-actions">
+                                        <a href="{% url 'order_detail' order.id %}" class="view-order">View Details</a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                            <div class="no-orders">
+                                <i class="fas fa-shopping-bag"></i>
+                                <h3>No Orders Yet</h3>
+                                <p>Start shopping to see your order history here</p>
+                                <a href="{% url 'product_list' %}" class="shop-now">Shop Now</a>
+                            </div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </section>
+
+                <!-- Preferences Tab -->
+                <section class="info-section tab-content" id="preferences">
+                    <div class="section-title">
+                        <h2>Communication Preferences</h2>
+                    </div>
+                    <div class="preference-controls">
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <span class="preference-name">Collection Updates</span>
+                                <span class="preference-desc">New arrivals & exclusive pieces</span>
+                            </div>
+                            <label class="luxury-toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="preference-item">
+                            <div class="preference-info">
+                                <span class="preference-name">Event Invitations</span>
+                                <span class="preference-desc">Private events & trunk shows</span>
+                            </div>
+                            <label class="luxury-toggle">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Exclusive Tab -->
+                <section class="info-section tab-content" id="exclusive">
+                    <div class="section-title">
+                        <h2>Exclusive Benefits</h2>
+                    </div>
+                    <div class="benefits-showcase">
+                        <div class="benefit-card">
+                            <i class="fas fa-crown"></i>
+                            <h3>VIP Access</h3>
+                            <p>First access to limited collections</p>
+                        </div>
+                        <div class="benefit-card">
+                            <i class="fas fa-shipping-fast"></i>
+                            <h3>Priority Shipping</h3>
+                            <p>Complimentary express delivery</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Right Column - Existing content... -->
+            <div class="right-panel">
+                <!-- Your existing right panel content -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced tab functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const tabLinks = document.querySelectorAll('.nav-link');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const targetTab = this.dataset.tab;
+            
+            // Remove active class from all links and contents
+            tabLinks.forEach(l => l.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked link and corresponding content
+            this.classList.add('active');
+            document.getElementById(targetTab).classList.add('active');
+        });
+    });
+});
+</script>
+{% endblock %}

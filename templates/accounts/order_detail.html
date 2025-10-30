@@ -1,0 +1,86 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="order-detail-page">
+    <div class="container">
+        <div class="page-header">
+            <div class="header-main">
+                <h1>Order #{{ order.id }}</h1>
+                <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+            </div>
+            <a href="{% url 'orders_list' %}" class="back-link">← Back to Orders</a>
+        </div>
+        
+        <div class="order-detail-content">
+            <div class="order-info-grid">
+                <div class="order-summary-card">
+                    <h3>Order Summary</h3>
+                    <div class="summary-details">
+                        <div class="detail-row">
+                            <span>Order Date:</span>
+                            <span>{{ order.created_at|date:"F d, Y g:i A" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>Status:</span>
+                            <span class="status-{{ order.status }}">{{ order.status|title }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>Total Items:</span>
+                            <span>{{ order.items.count }}</span>
+                        </div>
+                        <div class="detail-row total">
+                            <span>Total Amount:</span>
+                            <span>Rs {{ order.total_amount }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="shipping-info-card">
+                    <h3>Shipping Information</h3>
+                    <div class="shipping-details">
+                        <p>{{ order.shipping_address|default:"Default shipping address" }}</p>
+                        {% if order.status == 'delivered' %}
+                        <div class="delivery-status">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Delivered</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="order-items-detailed">
+                <h3>Order Items</h3>
+                <div class="items-list">
+                    {% for item in order_items %}
+                    <div class="item-card">
+                        <div class="item-image">
+                           {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <div class="bag-noimg">No image</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                        <div class="item-details">
+                            <h4>{{ item.product.name }}</h4>
+                            <p class="item-description">{{ item.product.description|truncatechars:100 }}</p>
+                            <div class="item-meta">
+                                <span class="quantity">Quantity: {{ item.quantity }}</span>
+                                <span class="price">Price: Rs {{ item.price }}</span>
+                                <span class="total">Total: Rs {{ item.get_total_price }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="item-actions">
+                            <a href="{% url 'product_list' %}" class="buy-again">Buy Again</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

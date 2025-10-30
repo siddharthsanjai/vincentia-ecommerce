@@ -1,0 +1,134 @@
+{% extends 'shop/base.html' %}
+{% block title %}Review & Confirm{% endblock %}
+{% block content %}
+
+<div class="lux-container">
+
+  <h1 class="page-title">Review</h1>
+  <p class="subtitle">Review your shipping and billing details before proceeding.</p>
+  <!-- Stepper -->
+  <div class="lux-stepper">
+    <span class="lux-step done">1</span> Address
+    <span class="lux-sep">&#8250;</span>
+    <span class="lux-step active">2</span> Review
+    <span class="lux-sep">&#8250;</span>
+    <span class="lux-step">3</span> Payment
+  </div>
+  <!-- Main row -->
+  <div class="lux-main">
+    <!-- Left: addresses -->
+    <div class="lux-addresses">
+      <div class="lux-addr-card">
+        <div class="lux-addr-title">Shipping address</div>
+        <address>{{ addresses.shipping.full_name }}<br>
+          {{ addresses.shipping.line1 }}{% if addresses.shipping.line2 %}, {{ addresses.shipping.line2 }}{% endif %}<br>
+          {{ addresses.shipping.city }}, {{ addresses.shipping.state }} {{ addresses.shipping.postal_code }}<br>
+          {{ addresses.shipping.country }}{% if addresses.shipping.phone %} · {{ addresses.shipping.phone }}{% endif %}
+        </address>
+      </div>
+      <div class="lux-addr-card gold">
+        <div class="lux-addr-title">Billing address</div>
+        <address>{{ addresses.billing.full_name }}<br>
+          {{ addresses.billing.line1 }}{% if addresses.billing.line2 %}, {{ addresses.billing.line2 }}{% endif %}<br>
+          {{ addresses.billing.city }}, {{ addresses.billing.state }} {{ addresses.billing.postal_code }}<br>
+          {{ addresses.billing.country }}{% if addresses.billing.phone %} · {{ addresses.billing.phone }}{% endif %}
+        </address>
+      </div>
+    </div>
+    <!-- Middle: items -->
+    <div class="lux-items-card">
+      <div class="lux-addr-title">Items</div>
+      <div class="lux-item-list">
+        {% for it in cart_items %}
+        <div class="lux-item-row">
+          <div class="lux-item-thumb">
+            {% if it.product.image %}
+            <img src="{{ it.product.image.url }}" alt="{{ it.product.name }}">
+            {% else %}
+            <span class="lux-noimg">No image</span>
+            {% endif %}
+          </div>
+          <div class="lux-item-info">
+            <div class="lux-item-name">{{ it.product.name }}</div>
+            <div class="lux-item-qty">Qty: {{ it.quantity }}</div>
+          </div>
+          <div class="lux-item-price">Rs {{ it.product.price }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <!-- Right: summary -->
+    <div class="lux-summary-card">
+      <div class="lux-addr-title mb-3">Order Summary</div>
+      <div class="lux-summary-row"><span>Subtotal</span><span>Rs {{ total_price }}</span></div>
+      <div class="lux-summary-row"><span>Shipping</span><span>Free</span></div>
+      <hr>
+      <div class="lux-summary-row lux-total mt-2"><span>Total</span><span>Rs {{ total_price }}</span></div>
+      <div class="lux-actions mt-4">
+        <a class="lux-btn outline" href="{% url 'checkout_address' %}">Back to Address</a>
+        <a class="lux-btn gold" href="{% url 'cart_checkout' %}">Proceed to Payment</a>
+      </div>
+      <div class="lux-trust-msg small mt-3">Secure checkout · Encrypted connection</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.lux-container{max-width:1450px;margin:5rem auto 2rem;padding:10px}
+.lux-stepper{display:flex;align-items:center;gap:.7rem;font-weight:500;margin-bottom:2.1rem;font-size:1.15rem;color:#1a244d;}
+.lux-step{width:2.1rem;height:2.1rem;border-radius:50%;display:flex;justify-content:center;align-items:center;font-weight:700;
+background:linear-gradient(133deg,#232b44,#3b4787 65%,#dbc471 130%);color:#fff;border:2px solid #dbc471;}
+.lux-step.active{background:#dbc471;color:#201600;}
+.lux-step.done{background:#232b44;color:#ffe998;border:none;}
+.lux-sep{color:#b6b7c7;font-size:1.5em;}
+.lux-main{
+  display:grid;
+  grid-template-columns:1fr 1.3fr .9fr;
+  gap:2.5rem;
+  align-items:flex-start;
+}
+@media(max-width:1100px){.lux-main{grid-template-columns:1fr}.lux-summary-card{margin-top:2rem}}
+.lux-addresses{display:flex;flex-direction:column;gap:2.1rem;}
+.lux-addr-card{background:linear-gradient(95deg,#fff,#faf8f2 90%);border-radius:14px;margin-bottom:0;
+border:1.5px solid #ece0b2;box-shadow:0 2px 7px #d8c69338;
+padding:1.4rem 1.7rem;}
+.lux-addr-card.gold{background:linear-gradient(133deg,#fffbe4 90%,#fff 120%);}
+.lux-addr-title{font-weight:700;color:#987632;text-transform:uppercase;font-size:1.04em;margin-bottom:.6rem;letter-spacing:.5px;}
+.addr-block,.lux-addr-card address{font-size:1em;color:#29281d;font-style:normal;line-height:1.5}
+.lux-items-card{
+  background:linear-gradient(98deg,#fff,#f6f7fa 97%);
+  border-radius:14px;box-shadow:0 2px 8px #0000;
+  padding:1.3rem 1.6rem;margin-bottom:1.2rem;
+  border:1.5px solid #ecd5a9;
+}
+.lux-item-list{margin-top:.4rem;}
+.lux-item-row{display:flex;align-items:center;gap:1.2em;padding:.6em 0;
+border-bottom:1px solid #f6ecd6;}
+.lux-item-row:last-child{border-bottom:none}
+.lux-item-thumb img{border-radius:8px;width:62px;height:62px;object-fit:cover;background:#f6ecd6;}
+.lux-item-thumb{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#faefd4;border-radius:10px;}
+.lux-noimg{font-size:.84em;color:#ab9877;}
+.lux-item-info{flex:1 1 60px;}
+.lux-item-name{font-weight:600;font-size:1.1em;}
+.lux-item-qty{font-size:.95em;color:#888;}
+.lux-item-price{font-size:1.09em;font-weight:700;color:#214344;}
+.lux-summary-card{
+  border-radius:15px;background:linear-gradient(133deg,#fffbe4 80%,#fff 130%);
+  border:2px solid #dbc471;box-shadow:0 4px 14px #e9ca9150;
+  padding:2.1rem 1.5rem 1.2rem 1.5rem;min-width:250px
+}
+.lux-summary-row{
+  display:flex;justify-content:space-between;align-items:center;font-size:1.08em;line-height:1.6;margin-bottom:.5rem
+}
+.lux-summary-row.lux-total{font-size:1.18em;color:#a48525;font-weight:700}
+.lux-actions{display:grid;gap:.7rem;margin-top:1.2rem;}
+.lux-btn{padding:.7rem 1.2rem;border-radius:30px;font-weight:600;font-size:1em;text-align:center;text-decoration:none;
+transition:all .15s;}
+.lux-btn.gold{background:linear-gradient(90deg,#e5c769 60%,#ecd5a9 120%);color:#222;border:none;box-shadow:0 2px 10px #f3e4a540;}
+.lux-btn.gold:hover{background:#e5ce76;}
+.lux-btn.outline{border:2px solid #a48525;color:#a48525;background:#fff;}
+.lux-btn.outline:hover{background:#f8efe0;}
+.lux-trust-msg{margin-top:0.9rem;color:#837a6b;font-size:.98em;}
+</style>
+
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Luxury Redefined</h1>
+        <p class="hero-subtitle">Discover the latest collections that define your style</p>
+        <a href="#products" class="cta-button">Shop Now</a>
+    </div>
+    <div class="hero-image">
+        <div class="hero-overlay"></div>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <div class="container">
+        <div class="section-header">
+            <div class="header-text">
+                <h2>Featured Collections</h2>
+                <p>Curated selections that embody excellence</p>
+            </div>
+            <div class="filter-options">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">New Arrivals</button>
+                <button class="filter-btn">Bestsellers</button>
+                <button class="filter-btn">Limited Edition</button>
+            </div>
+        </div>
+        
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card" data-category="all">
+                <div class="product-image-container">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+
+                    {% else %}
+                    <div class="placeholder-image">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    {% endif %}
+                    <div class="product-badges">
+                        {% if forloop.counter <= 3 %}
+                        <span class="badge new">New</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="product-info">
+                    <div class="product-category">Premium Collection</div>
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-description">{{ product.description|truncatechars:80 }}</p>
+                    <div class="product-price">Rs {{ product.price }}</div>
+                    
+                    <form method="post" action="" class="add-to-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        
+                        <div class="product-options">
+                            <div class="quantity-selector">
+                                <label>Qty:</label>
+                                <div class="qty-controls">
+                                    <button type="button" class="qty-btn minus">−</button>
+                                    <input type="number" name="quantity" value="1" min="1" max="10" class="qty-input">
+                                    <button type="button" class="qty-btn plus">+</button>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="add-to-bag-btn">
+                                <i class="fas fa-plus"></i>
+                                Add to Bag
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>Collections Coming Soon</h3>
+                <p>Stay tuned for our exclusive product launches</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shipping-fast"></i>
+                <h3>Free Shipping</h3>
+                <p>Complimentary shipping on all orders over Rs 150</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-undo-alt"></i>
+                <h3>Easy Returns</h3>
+                <p>60-day return policy for your peace of mind</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-crown"></i>
+                <h3>Premium Quality</h3>
+                <p>Carefully curated products that meet our high standards</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

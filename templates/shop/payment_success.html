@@ -1,0 +1,49 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="payment-result">
+    <div class="container">
+        <div class="result-card success">
+            <div class="result-animation">
+                <div class="success-checkmark">
+                    <div class="check-icon">
+                        <span class="icon-line line-tip"></span>
+                        <span class="icon-line line-long"></span>
+                        <div class="icon-circle"></div>
+                        <div class="icon-fix"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <h1>Payment Successful!</h1>
+            <p>Thank you for your purchase from Vincentia.</p>
+            
+            <div class="transaction-details">
+                <div class="detail-row">
+                    <span>Payment ID:</span>
+                    <span>{{ payment_id|default:"PAY_123456789" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Transaction ID:</span>
+                    <span>{{ transaction_id|default:"TXN_987654321" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Status:</span>
+                    <span class="status-success">Completed</span>
+                </div>
+            </div>
+            
+            <div class="demo-notice">
+                <p><strong>🧪 Demo Transaction:</strong> This was a trial payment. No actual money was processed.</p>
+            </div>
+            
+            <div class="result-actions">
+                <a href="{% url 'product_list' %}" class="continue-shopping">Continue Shopping</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="view-orders">View Account</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

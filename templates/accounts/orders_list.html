@@ -1,0 +1,186 @@
+{% extends 'shop/base.html' %}
+{% block title %}Order History - Vincentia{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 80px 0 60px;">
+    <!-- Header Section -->
+    <div class="mb-5">
+        <h1 style="font-size: 2.5rem; font-weight: 600; letter-spacing: -0.5px; color: #1b3f71; margin-bottom: 12px;">
+            Your Orders
+        </h1>
+        <p style="color: #62593a; font-size: 1.1rem; font-weight: 300;">
+            Track, manage, and review your Vincentia purchases
+        </p>
+    </div>
+    
+    {% if orders %}
+        <div class="orders-grid">
+            {% for order in orders %}
+            <div class="order-card" style="background: #ffffff; border: 1px solid #d7d1ad; border-radius: 8px; padding: 32px; margin-bottom: 24px; transition: all 0.3s ease;">
+                <!-- Order Header -->
+                <div class="d-flex justify-content-between align-items-start mb-4" style="padding-bottom: 20px; border-bottom: 1px solid #d7d1ad;">
+                    <div>
+                        <p style="color: #62593a; font-size: 0.875rem; margin-bottom: 4px; font-weight: 500; letter-spacing: 0.5px;">
+                            ORDER #{{ order.id }}
+                        </p>
+                        <p style="color: #a0976b; font-size: 0.875rem; margin: 0;">
+                            {{ order.created_at|date:"F d, Y" }}
+                        </p>
+                    </div>
+                    <span class="status-badge {% if order.status == 'delivered' %}status-delivered{% else %}status-pending{% endif %}">
+                        {{ order.status }}
+                    </span>
+                </div>
+
+                <!-- Order Items -->
+                <div class="order-items mb-4">
+                    {% for item in order.items.all|slice:":3" %}
+                    <div class="d-flex align-items-center py-3 {% if not forloop.last %}order-item-border{% endif %}">
+                        {% if item.product.image %}
+                        <div style="width: 80px; height: 80px; background: #f8f7f3; border-radius: 4px; overflow: hidden; margin-right: 20px;">
+                            <img src="{{ item.product.image.url }}" 
+                                 alt="{{ item.product.name }}" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 style="font-size: 1rem; font-weight: 500; color: #1b3f71; margin-bottom: 6px;">
+                                {{ item.product.name }}
+                            </h6>
+                            <p style="color: #a0976b; font-size: 0.875rem; margin: 0;">
+                                Qty: {{ item.quantity }} × ₹{{ item.price|floatformat:0 }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <p style="font-size: 1rem; font-weight: 600; color: #1b3f71; margin: 0;">
+                                ₹{{ item.get_total|floatformat:0 }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% if order.items.count > 3 %}
+                    <p style="color: #a0976b; font-size: 0.875rem; margin-top: 16px; font-style: italic;">
+                        +{{ order.items.count|add:"-3" }} more item{{ order.items.count|add:"-3"|pluralize }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Order Footer -->
+                <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 2px solid #d7d1ad;">
+                    <div>
+                        <p style="color: #62593a; font-size: 0.875rem; margin-bottom: 4px;">Total Amount</p>
+                        <h4 style="font-size: 1.5rem; font-weight: 600; color: #1b3f71; margin: 0;">
+                            ₹{{ order.total_amount|floatformat:0 }}
+                        </h4>
+                    </div>
+                    <a href="{% url 'order_detail' order.id %}" 
+                       class="btn-view-order" 
+                       style="background: #1b3f71; color: #ffffff; padding: 14px 36px; border-radius: 30px; text-decoration: none; font-weight: 500; font-size: 0.938rem; letter-spacing: 0.3px; transition: all 0.3s ease; display: inline-block;">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center" style="gap: 12px;">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" 
+                       style="border: 1px solid #d7d1ad; color: #1b3f71; padding: 10px 20px; border-radius: 4px; text-decoration: none;">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+                
+                <li class="page-item">
+                    <span class="page-link" 
+                          style="background: #1b3f71; color: #ffffff; border: none; padding: 10px 20px; border-radius: 4px;">
+                        {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}"
+                       style="border: 1px solid #d7d1ad; color: #1b3f71; padding: 10px 20px; border-radius: 4px; text-decoration: none;">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center" style="padding: 100px 20px;">
+            <div style="width: 120px; height: 120px; background: #f8f7f3; border-radius: 50%; margin: 0 auto 32px; display: flex; align-items: center; justify-content: center;">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#a0976b" stroke-width="1.5">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                </svg>
+            </div>
+            <h3 style="font-size: 1.75rem; font-weight: 600; color: #1b3f71; margin-bottom: 16px;">
+                No Orders Yet
+            </h3>
+            <p style="color: #a0976b; font-size: 1.063rem; margin-bottom: 36px; max-width: 480px; margin-left: auto; margin-right: auto;">
+                Start your journey with Vincentia. Every masterpiece begins with a single brushstroke.
+            </p>
+            <a href="{% url 'product_list' %}" 
+               class="btn-shop-now" 
+               style="background: #1b3f71; color: #ffffff; padding: 16px 48px; border-radius: 30px; text-decoration: none; font-weight: 500; font-size: 1rem; letter-spacing: 0.5px; display: inline-block; transition: all 0.3s ease;">
+                Explore Collection
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .order-item-border {
+        border-bottom: 1px solid #f5f5f5;
+    }
+    
+    .status-badge {
+        padding: 8px 20px;
+        border-radius: 24px;
+        font-size: 0.813rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .status-delivered {
+        background: #1b3f71;
+        color: #ffffff;
+    }
+
+    .status-pending {
+        background: #feeb54;
+        color: #1b3f71;
+    }
+
+    .order-card:hover {
+        box-shadow: 0 8px 24px rgba(27, 63, 113, 0.12);
+        transform: translateY(-2px);
+    }
+    
+    .btn-view-order:hover {
+        background: #2a3e83;
+        transform: scale(1.02);
+    }
+    
+    .btn-shop-now:hover {
+        background: #2a3e83;
+        transform: scale(1.05);
+    }
+    
+    .page-link:hover {
+        background: #f8f7f3;
+    }
+</style>
+{% endblock %}

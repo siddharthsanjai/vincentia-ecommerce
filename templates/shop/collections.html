@@ -1,0 +1,41 @@
+{% extends 'shop/base.html' %}
+{% block title %}Vincentia Collections{% endblock %}
+
+{% block content %}
+<main class="collections-container" style="max-width:1200px;margin:3.5rem auto;padding:28px;background:#fff;border-radius:16px;box-shadow:0 4px 36px rgba(0,0,0,0.06);">
+  <h1 style="font-size:2.1rem;font-weight:700;text-align:center;margin-bottom:2.2rem;">Explore Our Collections</h1>
+
+  <div class="collections-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:34px;">
+    {% for collection in collections %}
+      <div class="collection-card" 
+           style="background:#fafafa;border:1px solid #eee;border-radius:16px;padding:28px 20px;box-shadow:0 2px 22px rgba(34,28,60,0.07);transition:transform 0.28s ease;">
+        <div style="text-align:center;">
+          {% if collection.image %}
+            <img src="{{ collection.image.url }}" alt="{{ collection.name }}"
+                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,0.07);" />
+          {% else %}
+            <div style="width:80px;height:80px;border-radius:50%;background:#eee;display:inline-block;margin-bottom:18px;"></div>
+          {% endif %}
+          <h3 style="font-size:1.18rem;font-weight:650;color:#101010;margin:0 0 10px 0;">{{ collection.name }}</h3>
+          <p style="font-size:0.96rem;color:#585858;margin:0 0 14px 0;">
+            {{ collection.description|default:"Discover premium offerings in this collection." }}
+          </p>
+        </div>
+        <div style="text-align:center;">
+          <a href="{% url 'collection_detail' collection.id %}" 
+             style="background:linear-gradient(90deg,#111 60%,#ffb200 96%);
+                    color:#fff;padding:10px 32px;border-radius:28px;
+                    text-decoration:none;font-weight:600;transition:background .3s;">Shop Now</a>
+        </div>
+      </div>
+    {% empty %}
+      <div style="grid-column:1/-1;text-align:center;padding:60px 0;">
+        <h3>No collections found</h3>
+        <p style="color:#888;">Come back soon for new arrivals and exclusive drops.</p>
+        <a href="{% url 'product_list' %}" 
+           style="background-color:#111;color:#fff;padding:10px 32px;border-radius:32px;text-decoration:none;font-weight:600;">View All Products</a>
+      </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

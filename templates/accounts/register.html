@@ -1,0 +1,64 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Become a Vincentia Member</h1>
+            <p>Join our exclusive community and unlock premium benefits</p>
+        </div>
+        
+        <div class="auth-form-container">
+            {% if form.errors %}
+            <div class="error-banner">
+                <i class="fas fa-exclamation-triangle"></i>
+                Please review the information below
+            </div>
+            {% endif %}
+            
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div class="input-row">
+                    <div class="input-group half-width">
+                        <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="input-group half-width">
+                        <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                </div>
+                
+                <div class="input-group">
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    {{ form.email }}
+                </div>
+                
+                <div class="input-group">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+                </div>
+                
+                <div class="input-group">
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {{ form.password2 }}
+                </div>
+                
+                <button type="submit" class="submit-btn">Create Account</button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>Already a member?</span>
+            </div>
+            
+            <a href="{% url 'login' %}" class="secondary-btn">Sign In</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
