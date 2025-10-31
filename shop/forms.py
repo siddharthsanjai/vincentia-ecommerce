@@ -31,3 +31,12 @@ class ContactForm(forms.ModelForm):
     class Meta:
         model = ContactMessage
         fields = ['name', 'email', 'subject', 'message']
+
+
+
+class PromoCodeForm(forms.Form):
+    code = forms.CharField(
+        max_length=20,
+        label='Enter Promo Code',
+        widget=forms.TextInput(attrs={'placeholder': 'Promo Code'})
+    )

@@ -1,3 +1,5 @@
+from multiprocessing import context
+from urllib import request
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
@@ -15,6 +17,8 @@ from decimal import Decimal
 from django.shortcuts import render, redirect
 from django.contrib import messages
 import random
+from .forms import PromoCodeForm
+
  
 
 
@@ -126,6 +130,13 @@ def cart_view(request):
     cart_items, total_price = _build_cart_items(cart)
     cart_count = _cart_count(cart)
     saved = request.session.get('saved', {})
+    promo_form = PromoCodeForm()
+    
+    if request.method == 'POST':
+        promo_form = PromoCodeForm(request.POST)
+        if promo_form.is_valid():
+            # Your promo code logic here
+            pass  # (leave your handling for code as before)
     saved_items = []
     if saved:
         for product in Product.objects.filter(id__in=saved.keys()):
@@ -135,13 +146,34 @@ def cart_view(request):
                     'product': product,
                     'quantity': qty
                 })
-
+    # Promo code form setup
+    promo_form = PromoCodeForm()
+    discount = Decimal('0.00')
+    if request.method == "POST":
+        promo_form = PromoCodeForm(request.POST)
+        if promo_form.is_valid():
+            promo_code_text = promo_form.cleaned_data["code"].strip()
+            if promo_code_text:
+                try:
+                    promo = PromoCode.objects.get(code=promo_code_text)
+                    if promo.is_valid():
+                        discount = (total_price * promo.discount_percent) / 100
+                        total_price -= discount
+                        promo.increment_usage()
+                        messages.success(request, f"Promo applied: {promo.discount_percent}% off!")
+                    else:
+                        messages.error(request, "Promo code is expired or inactive.")
+                except PromoCode.DoesNotExist:
+                    messages.error(request, "Invalid promo code.")
 
     return render(request, 'shop/cart.html', {
         'cart_items': cart_items,
         'total_price': total_price,
+        'promo_form': promo_form,
         'cart_count': cart_count,
         'saved_items': saved_items,
+        'subtotal': total_price + discount,
+        'discount': discount,
     })
 
 
@@ -263,11 +295,19 @@ def checkout_review(request):
 
     cart = _get_cart(request)
     items, total = _build_cart_items(cart)
+    promo_code = request.session.get('promo_code')
+    promo_discount = request.session.get('promo_discount', 0)
+    promo_percent = request.session.get('promo_percent', 0)
     return render(request, 'shop/checkout_review.html', {
         "addresses": data,
         "cart_items": items,
-        "total_price": total,
+        "total_price": total - Decimal(promo_discount),
+        "promo_code": promo_code,
+        "promo_discount": promo_discount,
+        "promo_percent": promo_percent,
     })
+
+
 
 # ============== Trial/Mock Payments ==============
 
@@ -340,7 +380,7 @@ def create_cart_mock_payment(request):
     }
 
     return render(request, "shop/mock_checkout.html", context)
-
+    
 
 
 # def create_cart_mock_payment(request):
